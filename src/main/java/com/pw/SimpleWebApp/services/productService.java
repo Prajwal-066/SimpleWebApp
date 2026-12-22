@@ -1,10 +1,12 @@
 package com.pw.SimpleWebApp.services;
 import  com.pw.SimpleWebApp.model.product;
+import com.pw.SimpleWebApp.repository.ProductRepo;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 
@@ -20,6 +22,10 @@ import org.springframework.stereotype.Service;
 
 @Service 
 public class productService {
+
+    @Autowired
+    ProductRepo repo;
+    
      List<product> products = new ArrayList<>(Arrays.asList(
         new product(101, "Laptop", 1000.0, 5),
         new product(102, "Smartphone", 500.0, 10),
@@ -27,40 +33,48 @@ public class productService {
     ));
 
     public List<product> getProducts(){
-        return products;
+        // return products;
+        return repo.findAll();
     }
 
     public product getProductbyId(int prodId){
-        return products.stream()
-            .filter(p -> p.getProdId() == prodId)
-            .findFirst().get();
+        // return products.stream()
+        //     .filter(p -> p.getProdId() == prodId)
+        //     .findFirst().get();
+        return repo.findById(prodId).orElse(new product());
     }
 
     public void addProduct(product prod){
-        products.add(prod);
+        // products.add(prod);
+        repo.save(prod);
     }
 
     public void updateProduct(product prod){
-        int index = 0;
-        for(int i = 0; i < products.size(); i++){
-            if(products.get(i).getProdId() == prod.getProdId()){
-                index = i;
-            }
-        }
+        // int index = 0;
+        // for(int i = 0; i < products.size(); i++){
+        //     if(products.get(i).getProdId() == prod.getProdId()){
+        //         index = i;
+        //     }
+        // }
 
-        products.set(index, prod);
+        // products.set(index, prod);
+        
+        repo.save(prod);
     }
 
     public void deleteProduct(int prodId){
-        int index = 0;
-        for(int i = 0; i < products.size(); i++){
-            if(products.get(i).getProdId() == prodId){
-                index = i;
-            }
-            else{
-                System.out.println("Product not found");
-            }
-        }
-         products.remove(index);
+        // int index = 0;
+        // for(int i = 0; i < products.size(); i++){
+        //     if(products.get(i).getProdId() == prodId){
+        //         index = i;
+        //     }
+        //     else{
+        //         System.out.println("Product not found");
+        //     }
+        // }
+        //  products.remove(index);
+       
+        
+        repo.deleteById(prodId);;
     }
 }

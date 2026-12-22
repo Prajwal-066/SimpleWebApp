@@ -378,3 +378,35 @@ This separation is easier to maintain because:
 - JPA maps entities to database tables,
 - H2 provides a development database,
 - Spring Boot auto-configures the connection and JPA infrastructure.
+
+## Follow-up: adding a repository and H2 persistence
+
+The earlier sections describe the original list-based implementation and the planned persistence
+work. I have since completed the transition to a repository and H2:
+
+1. Marked `product` with JPA's `@Entity` and `@Id` annotations. The `prodId` field is the primary key.
+2. Created the `repository` package and `ProductRepo`, which extends `JpaRepository<product, Integer>`. Spring Data JPA generates its implementation and provides common CRUD methods.
+3. Added Spring Data JPA, H2, and the H2 console dependencies to `pom.xml`.
+4. Configured `jdbc:h2:mem:testdb`, enabled the H2 console, and enabled generated SQL logging in `application.properties`.
+5. Injected `ProductRepo` into `productService`. The service now calls `findAll()`, `findById()`, `save()`, and `deleteById()` rather than relying on its old in-memory list.
+6. Kept the existing controller-to-service flow; the service now delegates persistence to the repository.
+
+The implemented request flow is:
+
+```text
+HTTP request
+  -> productController
+  -> productService
+  -> ProductRepo (Spring Data JPA)
+  -> Hibernate/JPA
+  -> H2 database
+```
+
+The API uses `GET /products` and `GET /products/{prodId}` to read products, `POST /products`
+to add one, `PUT /products` to save a product, and `DELETE /products/{prodId}` to delete one.
+`save()` can insert a new product or save changes under an existing ID; the current update
+service method does not first check that the product exists.
+
+The H2 console is available at `http://localhost:8080/h2-console`. Connect with JDBC URL
+`jdbc:h2:mem:testdb`, username `sa`, and a blank password. This is an in-memory database, so its
+data is temporary and starts empty again after the application restarts.
