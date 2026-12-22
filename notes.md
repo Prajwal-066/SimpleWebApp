@@ -25,6 +25,35 @@ These notes collect the explanations and examples found in the application's Jav
 - `productController` handles product requests and delegates product operations to `productService`.
 - `@GetMapping` and `@PostMapping` map HTTP GET and POST requests to controller methods. `@PathVariable` extracts a value such as a product ID from the URL; `@RequestBody` reads product data from the request body.
 
+### MVC request flow in this application
+
+MVC stands for **Model–View–Controller**:
+
+- **Model:** the application data. Here, `product` represents a product and its fields.
+- **View:** the representation returned to the client. The product API returns JSON, which Spring/Jackson serializes from Java objects; it does not need a server-rendered HTML template for these REST endpoints.
+- **Controller:** receives and routes HTTP requests. `productController` maps the `/products` endpoints and passes work to the service.
+
+The service and repository are supporting layers, not replacements for MVC. The service handles
+application operations, while the repository handles database access. With H2 persistence, a
+product request travels through the layers like this:
+
+```text
+Client
+  -> Spring MVC DispatcherServlet
+  -> productController
+  -> productService
+  -> ProductRepo
+  -> JPA/Hibernate
+  -> H2 database
+```
+
+For a `GET /products` request, the controller calls the service, the service asks the repository
+for all products, and the result travels back through the controller to the client as JSON.
+For a `POST /products` request, Spring/Jackson converts the JSON request body into a `product`
+object; the controller passes it to the service, which asks the repository to save it. The
+response then travels back to the client. The repository and H2 database provide persistence
+underneath the MVC request/response flow.
+
 ## Product model and Lombok
 
 - The product model represents a product's data, including its ID, name, price, and quantity. Services use the model to create and return products to controllers.
